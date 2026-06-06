@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where is the cat? 位置介係詞發音練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2b2d5c;
+    --in:#2563eb;
+    --on:#f59e0b;
+    --under:#0d9488;
+    --next:#16a34a;
+    --front:#e11d48;
+    --behind:#7c3aed;
+    --between:#0891b2;
+    --near:#16a34a;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    font-family:'Nunito','Microsoft JhengHei',-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 15% -10%, #e7f1ff 0%, transparent 60%),
+      radial-gradient(1000px 500px at 100% 0%, #fff2dd 0%, transparent 55%),
+      linear-gradient(180deg,#f3f8ff 0%, #fdf7ee 100%);
+    min-height:100vh;
+    padding:22px 16px 60px;
+  }
+  .container{ max-width:1100px; margin:0 auto; }
+
+  h1{
+    font-family:'Fredoka',sans-serif;
+    text-align:center;
+    font-size:38px;
+    letter-spacing:.5px;
+    margin-bottom:4px;
+  }
+  .subtitle{ text-align:center; color:#6b6f93; font-size:15px; margin-bottom:18px; }
+
+  .controls{ display:flex; justify-content:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+  .speed-btn{
+    font-family:'Fredoka',sans-serif;
+    padding:9px 20px; border:2px solid #d6dcef; border-radius:24px;
+    background:#fff; font-size:15px; cursor:pointer; color:#5a5f86; transition:all .15s;
+  }
+  .speed-btn.active{ border-color:var(--ink); background:var(--ink); color:#fff; }
+  .voice-status{ text-align:center; font-size:13px; color:#9aa0c0; margin-bottom:26px; }
+
+  section{ margin-bottom:34px; }
+  h2{
+    font-family:'Fredoka',sans-serif;
+    font-size:21px; color:#fff; padding:8px 16px; border-radius:12px;
+    display:inline-block; box-shadow:0 4px 12px rgba(0,0,0,.08);
+  }
+  .hint{ font-size:14px; color:#6b6f93; margin:10px 2px 16px; line-height:1.6; }
+  .hint b{ color:var(--ink); }
+
+  /* Section 1: picture cards */
+  .grid{ display:grid; gap:14px; grid-template-columns:repeat(4,1fr); }
+  .pcard{
+    background:#fff; border-radius:18px; border:2px solid #eef1fb;
+    padding:10px 10px 14px; cursor:pointer; text-align:center;
+    transition:transform .12s, box-shadow .15s, border-color .15s;
+    box-shadow:0 4px 14px rgba(40,45,92,.06);
+  }
+  .pcard:hover{ transform:translateY(-3px); box-shadow:0 10px 22px rgba(40,45,92,.13); }
+  .pcard:active{ transform:translateY(-1px); }
+  .pcard.speaking{ box-shadow:0 0 0 4px rgba(245,193,7,.55), 0 8px 18px rgba(40,45,92,.12); }
+  .pcard svg{ width:100%; height:auto; display:block; }
+  .pcard .scene{ background:linear-gradient(180deg,#f7faff,#eef3fc); border-radius:12px; padding:4px; margin-bottom:8px; }
+  .pcard .word{ font-family:'Fredoka',sans-serif; font-size:24px; line-height:1.1; }
+  .pcard .zh{ font-size:13px; color:#7a7fa3; margin-top:2px; }
+
+  /* Section 2: in/on/at rule cards */
+  .rule-grid{ display:grid; gap:16px; grid-template-columns:repeat(3,1fr); }
+  .rule{
+    background:#fff; border-radius:18px; padding:18px 18px 16px;
+    border-top:6px solid; box-shadow:0 4px 16px rgba(40,45,92,.07);
+  }
+  .rule .big{ font-family:'Fredoka',sans-serif; font-size:40px; line-height:1; }
+  .rule .meaning{ font-size:15px; color:#555a80; margin:6px 0 12px; }
+  .rule .meaning b{ font-weight:800; }
+  .chips{ display:flex; flex-direction:column; gap:8px; }
+  .chip{
+    font-family:'Nunito',sans-serif;
+    text-align:left; border:1.5px solid #eceffb; background:#fafbff;
+    border-radius:12px; padding:9px 12px; cursor:pointer; font-size:15px; font-weight:700;
+    color:var(--ink); transition:all .12s;
+  }
+  .chip:hover{ transform:translateX(2px); }
+  .chip.speaking{ background:#fff7e6; border-color:#ffd76a; }
+  .chip small{ display:block; font-weight:600; color:#9398bb; font-size:12px; margin-top:1px; }
+
+  /* Section 3: near family */
+  .near-grid{ display:grid; gap:14px; grid-template-columns:repeat(3,1fr); }
+  .ncard{
+    background:#fff; border-radius:18px; padding:16px; cursor:pointer;
+    border-left:6px solid var(--near); box-shadow:0 4px 16px rgba(40,45,92,.07);
+    transition:transform .12s, box-shadow .15s;
+  }
+  .ncard:hover{ transform:translateY(-2px); box-shadow:0 9px 20px rgba(40,45,92,.12); }
+  .ncard.speaking{ box-shadow:0 0 0 4px rgba(22,163,74,.35); }
+  .ncard .nw{ font-family:'Fredoka',sans-serif; font-size:26px; }
+  .ncard .nm{ font-size:14px; color:#6b6f93; margin:3px 0 8px; }
+  .ncard .ex{ font-size:15px; font-weight:700; }
+  .ncard .ex small{ display:block; color:#9398bb; font-weight:600; font-size:12px; margin-top:2px; }
+
+  .footer-tip{
+    margin-top:8px; padding:16px 20px; background:#fff8e8; border-radius:14px;
+    font-size:14px; color:#6b5a33; line-height:1.75; border:1.5px solid #ffe7b0;
+  }
+  .footer-tip b{ color:#c97a00; }
+
+  @media (max-width:820px){
+    .grid{ grid-template-columns:repeat(2,1fr); }
+    .rule-grid{ grid-template-columns:1fr; }
+    .near-grid{ grid-template-columns:1fr; }
+    h1{ font-size:28px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🐱 Where is the cat? 位置介係詞</h1>
+  <p class="subtitle">點任何一張卡片或例句，就會用正確發音唸出來。可以重複點。</p>
+
+  <div class="controls">
+    <button class="speed-btn active" data-rate="0.85">Normal 正常</button>
+    <button class="speed-btn" data-rate="0.6">Slow 慢速</button>
+    <button class="speed-btn" data-rate="0.42">Very Slow 超慢</button>
+  </div>
+  <div class="voice-status" id="voiceStatus">準備中…</div>
+
+  <!-- Section 1 -->
+  <section>
+    <h2 style="background:var(--ink)">Group 1 ✦ Where is the cat? 貓在哪裡？</h2>
+    <p class="hint">看圖、聽整句、跟著唸。每張會唸 <b>The cat is ___ the box/table.</b></p>
+    <div class="grid" id="placeGrid"></div>
+  </section>
+
+  <!-- Section 2 -->
+  <section>
+    <h2 style="background:linear-gradient(90deg,var(--in),var(--on) 50%,var(--under))">Group 2 ✦ in / on / at 三大重點</h2>
+    <p class="hint">
+      這三個最常用、也最容易混。記法：<br>
+      <b style="color:var(--in)">in</b> ＝在「裡面 / 大空間」　
+      <b style="color:var(--on)">on</b> ＝在「表面、貼著」　
+      <b style="color:var(--under)">at</b> ＝在「一個點 / 地點」
+    </p>
+    <div class="rule-grid" id="ruleGrid"></div>
+  </section>
+
+  <!-- Section 3 -->
+  <section>
+    <h2 style="background:var(--near)">Group 3 ✦ near / nearby / next to 距離</h2>
+    <p class="hint">都跟「附近、旁邊」有關，但用法不同。點例句聽聽看。</p>
+    <div class="near-grid" id="nearGrid"></div>
+  </section>
+
+  <div class="footer-tip">
+    💡 <b>上課小撇步：</b>先用 Group 1 帶小朋友「站起來做動作」——唸到 <b>under</b> 就蹲下、<b>on</b> 就墊腳。
+    再進到 Group 2 的 in / on / at，最後用 Group 3 比較 near / nearby / next to。
+    每個詞點 2～3 次再讓小朋友跟著唸，效果最好。
+  </div>
+</div>
+
+<script>
+/* ---------- Speech ---------- */
+const synth = window.speechSynthesis;
+let rate = 0.85;
+let preferredVoice = null;
+
+function pickVoice(){
+  const voices = synth.getVoices();
+  if(!voices.length) return;
+  const order = ['en-US','en-GB','en-AU','en-CA'];
+  for(const lang of order){
+    const natural = voices.find(v => v.lang===lang && /natural|neural|enhanced|premium|google|samantha|alex|daniel|karen/i.test(v.name));
+    if(natural){ preferredVoice = natural; break; }
+    const any = voices.find(v => v.lang===lang);
+    if(any && !preferredVoice) preferredVoice = any;
+  }
+  if(!preferredVoice) preferredVoice = voices.find(v => v.lang.startsWith('en'));
+  document.getElementById('voiceStatus').textContent =
+    preferredVoice ? '✓ 使用語音：'+preferredVoice.name+' ('+preferredVoice.lang+')'
+                   : '⚠ 沒找到英語語音，請用 Chrome 或 Edge 開啟';
+}
+synth.onvoiceschanged = pickVoice;
+pickVoice();
+
+function speak(text, el){
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = rate;
+  if(preferredVoice) u.voice = preferredVoice;
+  if(el){
+    el.classList.add('speaking');
+    u.onend = () => el.classList.remove('speaking');
+    u.onerror = () => el.classList.remove('speaking');
+  }
+  synth.speak(u);
+}
+
+document.querySelectorAll('.speed-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.speed-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    rate = parseFloat(btn.dataset.rate);
+  });
+});
+
+/* ---------- Drawing helpers ---------- */
+function cat(cx, cy, s){
+  s = s || 1;
+  return `<g transform="translate(${cx},${cy}) scale(${s})">
+    <path d="M15 -16 q16 0 14 -18" fill="none" stroke="#e8943a" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="0" cy="-13" rx="16" ry="14" fill="#f3a84e"/>
+    <ellipse cx="-7" cy="-1" rx="4.5" ry="3.5" fill="#e8943a"/>
+    <ellipse cx="7" cy="-1" rx="4.5" ry="3.5" fill="#e8943a"/>
+    <circle cx="0" cy="-31" r="12.5" fill="#f3a84e"/>
+    <path d="M-11 -38 L-13 -50 L-2 -41 Z" fill="#f3a84e"/>
+    <path d="M11 -38 L13 -50 L2 -41 Z" fill="#f3a84e"/>
+    <path d="M-9.5 -40 L-10.5 -47 L-4 -42 Z" fill="#f7cd9c"/>
+    <path d="M9.5 -40 L10.5 -47 L4 -42 Z" fill="#f7cd9c"/>
+    <circle cx="-4.5" cy="-32" r="1.9" fill="#37291a"/>
+    <circle cx="4.5" cy="-32" r="1.9" fill="#37291a"/>
+    <path d="M0 -27 l-2.4 -2.2 h4.8 z" fill="#e07a5f"/>
+    <g stroke="#cf8a3a" stroke-width="0.8" stroke-linecap="round">
+      <line x1="-4" y1="-26" x2="-15" y2="-27"/>
+      <line x1="-4" y1="-24" x2="-15" y2="-23"/>
+      <line x1="4" y1="-26" x2="15" y2="-27"/>
+      <line x1="4" y1="-24" x2="15" y2="-23"/>
+    </g>
+  </g>`;
+}
+function table(x, y, w){
+  return `<g>
+    <rect x="${x+5}" y="${y+7}" width="7" height="34" rx="2" fill="#b5824a"/>
+    <rect x="${x+w-12}" y="${y+7}" width="7" height="34" rx="2" fill="#b5824a"/>
+    <rect x="${x}" y="${y}" width="${w}" height="9" rx="3" fill="#d49a57"/>
+  </g>`;
+}
+function crate(x, y, w, h){
+  const d = 10;
+  return `<g>
+    <polygon points="${x},${y} ${x+d},${y-d} ${x+w+d},${y-d} ${x+w},${y}" fill="#dcae73" stroke="#a9763d" stroke-width="1.2"/>
+    <polygon points="${x+w},${y} ${x+w+d},${y-d} ${x+w+d},${y-d+h} ${x+w},${y+h}" fill="#b5824a" stroke="#a9763d" stroke-width="1.2"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#c8975a" stroke="#a9763d" stroke-width="1.2"/>
+  </g>`;
+}
+const ground = '<ellipse cx="75" cy="98" rx="60" ry="5" fill="#000" opacity="0.05"/>';
+function svgWrap(inner){ return `<svg viewBox="0 0 150 110" xmlns="http://www.w3.org/2000/svg">${ground}${inner}</svg>`; }
+
+/* per-preposition scenes */
+const sceneIn = svgWrap(
+  `<rect x="48" y="56" width="54" height="40" rx="4" fill="#9c6a39"/>
+   <ellipse cx="75" cy="56" rx="27" ry="6" fill="#80552c"/>`
+  + cat(75, 94, 0.74)
+  + `<path d="M46 72 h58 v20 a4 4 0 0 1 -4 4 h-50 a4 4 0 0 1 -4 -4 z" fill="#c8975a" stroke="#a9763d" stroke-width="1.5"/>
+     <path d="M46 73 q29 7 58 0" fill="none" stroke="#a9763d" stroke-width="1.4"/>`
+);
+const sceneOn = svgWrap( table(40,58,70) + cat(75,58,0.78) );
+const sceneUnder = svgWrap( table(40,46,70) + cat(75,93,0.64) );
+const sceneNext = svgWrap( table(16,58,60) + cat(116,92,0.72) );
+const sceneFront = svgWrap( table(38,52,70) + cat(74,93,0.74) );
+const sceneBehind = svgWrap( cat(75,84,0.78) + table(40,54,70) );
+const sceneBetween = svgWrap( crate(14,60,34,34) + crate(102,60,34,34) + cat(75,93,0.64) );
+
+const place = [
+  {word:'in',          zh:'在…裡面',        sent:'The cat is in the box.',          color:'var(--in)',      svg:sceneIn},
+  {word:'on',          zh:'在…上面',        sent:'The cat is on the table.',        color:'var(--on)',      svg:sceneOn},
+  {word:'under',       zh:'在…下面',        sent:'The cat is under the table.',     color:'var(--under)',   svg:sceneUnder},
+  {word:'next to',     zh:'在…旁邊',        sent:'The cat is next to the table.',   color:'var(--next)',    svg:sceneNext},
+  {word:'in front of', zh:'在…前面',        sent:'The cat is in front of the table.', color:'var(--front)', svg:sceneFront},
+  {word:'behind',      zh:'在…後面',        sent:'The cat is behind the table.',    color:'var(--behind)',  svg:sceneBehind},
+  {word:'between',     zh:'在…中間（兩者）', sent:'The cat is between the boxes.',    color:'var(--between)', svg:sceneBetween},
+];
+
+const placeGrid = document.getElementById('placeGrid');
+place.forEach(p=>{
+  const card = document.createElement('div');
+  card.className = 'pcard';
+  card.innerHTML =
+    `<div class="scene">${p.svg}</div>
+     <div class="word" style="color:${p.color}">${p.word}</div>
+     <div class="zh">${p.zh}</div>`;
+  card.addEventListener('click', ()=> speak(p.sent, card));
+  placeGrid.appendChild(card);
+});
+
+/* ---------- Section 2: in / on / at ---------- */
+const rules = [
+  {w:'in', color:'var(--in)', meaning:'在 <b>裡面</b> / 大空間裡', ex:[
+    ['in the box','在箱子裡'],['in the room','在房間裡'],['in Taiwan','在台灣']]},
+  {w:'on', color:'var(--on)', meaning:'在 <b>表面</b>、貼著、接觸', ex:[
+    ['on the table','在桌子上'],['on the wall','在牆上'],['on the floor','在地板上']]},
+  {w:'at', color:'var(--under)', meaning:'在 <b>一個點</b> / 某個地點', ex:[
+    ['at the door','在門口'],['at school','在學校'],['at the bus stop','在公車站']]},
+];
+const ruleGrid = document.getElementById('ruleGrid');
+rules.forEach(r=>{
+  const div = document.createElement('div');
+  div.className = 'rule';
+  div.style.borderTopColor = r.color;
+  let chips = '';
+  r.ex.forEach(([en,zh])=>{
+    chips += `<button class="chip" data-say="${en}">${en}<small>${zh}</small></button>`;
+  });
+  div.innerHTML =
+    `<div class="big" style="color:${r.color}">${r.w}</div>
+     <div class="meaning">${r.meaning}</div>
+     <div class="chips">${chips}</div>`;
+  ruleGrid.appendChild(div);
+});
+document.querySelectorAll('.chip').forEach(c=>{
+  c.addEventListener('click', ()=> speak(c.dataset.say, c));
+});
+
+/* ---------- Section 3: near / nearby / next to ---------- */
+const near = [
+  {w:'near', m:'靠近（後面要接東西）', en:'The shop is near my house.', zh:'那家店在我家附近。'},
+  {w:'nearby', m:'在附近（後面不接受詞）', en:'Is there a park nearby?', zh:'附近有公園嗎？'},
+  {w:'next to', m:'緊鄰、就在…旁邊', en:'Come and sit next to me.', zh:'過來坐在我旁邊。'},
+];
+const nearGrid = document.getElementById('nearGrid');
+near.forEach(n=>{
+  const div = document.createElement('div');
+  div.className = 'ncard';
+  div.innerHTML =
+    `<div class="nw" style="color:var(--near)">${n.w}</div>
+     <div class="nm">${n.m}</div>
+     <div class="ex">${n.en}<small>${n.zh}</small></div>`;
+  div.addEventListener('click', ()=> speak(n.en, div));
+  nearGrid.appendChild(div);
+});
+</script>
+</body>
+</html>
