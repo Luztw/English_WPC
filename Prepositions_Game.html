@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where's the Cat? 介係詞闖關遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#2b2d5c; --blue:#2563eb; --amber:#f59e0b; --green:#16a34a; --red:#e11d48; --violet:#7c3aed; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{
+    font-family:'Nunito','Microsoft JhengHei',-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink); min-height:100vh; padding:16px;
+    background:
+      radial-gradient(1000px 460px at 12% -10%, #e7f1ff 0%, transparent 60%),
+      radial-gradient(900px 460px at 100% 0%, #fff2dd 0%, transparent 55%),
+      linear-gradient(180deg,#f3f8ff 0%, #fdf7ee 100%);
+  }
+  .wrap{ max-width:760px; margin:0 auto; }
+  .fred{ font-family:'Fredoka',sans-serif; }
+
+  /* top bar */
+  .bar{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .bar.hidden{ display:none; }
+  .prog{ flex:1; height:14px; background:#e5eaf6; border-radius:10px; overflow:hidden; }
+  .prog > i{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--blue),var(--green)); border-radius:10px; transition:width .3s; }
+  .pill{ font-family:'Fredoka',sans-serif; font-size:14px; background:#fff; border:2px solid #e5eaf6; border-radius:20px; padding:5px 12px; white-space:nowrap; }
+  .pill b{ color:var(--blue); }
+
+  .card{ background:#fff; border-radius:22px; box-shadow:0 12px 34px rgba(40,45,92,.10); padding:26px 22px 24px; text-align:center; }
+
+  /* title */
+  h1{ font-family:'Fredoka',sans-serif; font-size:34px; margin-bottom:4px; }
+  .tagline{ color:#6b6f93; font-size:15px; margin-bottom:20px; }
+  .start-cat{ width:150px; height:auto; margin:6px auto 14px; }
+  .choose{ font-size:15px; color:#555a80; margin-bottom:12px; }
+  .btn{ font-family:'Fredoka',sans-serif; border:none; cursor:pointer; border-radius:16px; padding:14px 22px; font-size:18px; color:#fff; transition:transform .1s, box-shadow .15s; box-shadow:0 5px 0 rgba(0,0,0,.12); }
+  .btn:active{ transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.12); }
+  .btn.easy{ background:var(--green); }
+  .btn.hard{ background:var(--violet); }
+  .btn.big{ font-size:20px; padding:15px 34px; }
+  .btn-row{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .btn.ghost{ background:#fff; color:var(--ink); border:2px solid #d6dcef; box-shadow:0 4px 0 #d6dcef; }
+
+  /* question */
+  .qtext{ font-family:'Fredoka',sans-serif; font-size:23px; margin-bottom:4px; }
+  .qzh{ font-size:14px; color:#7a7fa3; margin-bottom:16px; }
+  .stage{ background:linear-gradient(180deg,#f7faff,#eaf1fb); border-radius:18px; padding:6px; max-width:330px; margin:0 auto 18px; }
+  .stage svg{ width:100%; height:auto; display:block; }
+  .stage.small{ max-width:150px; }
+
+  .opts{ display:grid; gap:12px; }
+  .opts.c3{ grid-template-columns:repeat(3,1fr); }
+  .opts.c2{ grid-template-columns:repeat(2,1fr); }
+  .opt{ font-family:'Fredoka',sans-serif; cursor:pointer; border:2.5px solid #e5eaf6; background:#fff;
+        border-radius:16px; padding:15px 8px; font-size:20px; color:var(--ink); transition:all .12s; }
+  .opt small{ display:block; font-family:'Nunito',sans-serif; font-weight:700; font-size:12px; color:#9398bb; margin-top:2px; }
+  .opt:hover{ border-color:var(--blue); transform:translateY(-2px); }
+  .opt.pic{ padding:6px; }
+  .opt.pic svg{ width:100%; height:auto; display:block; }
+  .opt.correct{ border-color:var(--green); background:#e9f9ee; box-shadow:0 0 0 4px rgba(22,163,74,.18); }
+  .opt.wrong{ border-color:var(--red); background:#fdeef1; animation:shake .35s; }
+  .opt.disabled{ pointer-events:none; opacity:.55; }
+  .opt.correct.disabled, .opt.wrong.disabled{ opacity:1; }
+  @keyframes shake{ 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+
+  .blankword{ display:inline-block; min-width:70px; border-bottom:3px solid var(--amber); }
+
+  .replay{ font-family:'Fredoka',sans-serif; cursor:pointer; border:none; background:var(--blue); color:#fff;
+           border-radius:30px; padding:12px 24px; font-size:18px; box-shadow:0 5px 0 rgba(0,0,0,.12); }
+  .replay:active{ transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.12); }
+
+  .fb{ min-height:30px; margin:16px 0 6px; font-family:'Fredoka',sans-serif; font-size:20px; }
+  .fb.ok{ color:var(--green); }
+  .fb.no{ color:var(--red); }
+  .fb .say{ display:block; font-size:15px; color:#555a80; font-family:'Nunito',sans-serif; font-weight:700; margin-top:2px; }
+  .next{ display:none; }
+
+  /* end */
+  .stars{ font-size:46px; letter-spacing:6px; margin:6px 0 4px; }
+  .scorebig{ font-family:'Fredoka',sans-serif; font-size:40px; color:var(--blue); }
+  .endmsg{ font-size:17px; color:#555a80; margin:8px 0 20px; }
+
+  .voice-status{ text-align:center; font-size:12px; color:#aab; margin-top:14px; }
+
+  @media (max-width:560px){
+    h1{ font-size:27px; } .qtext{ font-size:20px; }
+    .opt{ font-size:18px; } .opts.c3{ grid-template-columns:repeat(3,1fr); gap:8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar hidden" id="bar">
+    <div class="pill">🐱 <span id="qnum">1</span>/<span id="qtot">10</span></div>
+    <div class="prog"><i id="progFill"></i></div>
+    <div class="pill">⭐ <b id="score">0</b></div>
+    <div class="pill" id="streakPill">🔥 <b id="streak">0</b></div>
+  </div>
+  <div class="card" id="app"></div>
+  <div class="voice-status" id="voiceStatus"></div>
+</div>
+
+<script>
+/* ================= Speech ================= */
+const synth = window.speechSynthesis;
+let rate = 0.8, preferredVoice = null;
+function pickVoice(){
+  const voices = synth.getVoices(); if(!voices.length) return;
+  for(const lang of ['en-US','en-GB','en-AU','en-CA']){
+    const nat = voices.find(v=>v.lang===lang && /natural|neural|enhanced|premium|google|samantha|alex|daniel|karen/i.test(v.name));
+    if(nat){ preferredVoice=nat; break; }
+    const any = voices.find(v=>v.lang===lang); if(any && !preferredVoice) preferredVoice=any;
+  }
+  if(!preferredVoice) preferredVoice = voices.find(v=>v.lang.startsWith('en'));
+  document.getElementById('voiceStatus').textContent =
+    preferredVoice ? '🔊 語音：'+preferredVoice.name : '⚠ 沒找到英語語音，請用 Chrome / Edge / Safari 開啟';
+}
+synth.onvoiceschanged = pickVoice; pickVoice();
+function speak(text, cb){
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='en-US'; u.rate=rate; if(preferredVoice) u.voice=preferredVoice;
+  if(cb){ u.onend=cb; u.onerror=cb; }
+  synth.speak(u);
+}
+
+/* ================= Sound effects (Web Audio) ================= */
+let actx=null;
+function initAudio(){
+  try{ if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+       if(actx.state==='suspended') actx.resume(); }catch(e){}
+}
+function beep(freq, t0, dur, type){
+  if(!actx) return;
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.type=type||'sine'; o.frequency.value=freq;
+  o.connect(g); g.connect(actx.destination);
+  const t=actx.currentTime+t0;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.25,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.start(t); o.stop(t+dur+0.02);
+}
+function sfxCorrect(){ initAudio(); beep(660,0,0.12,'triangle'); beep(880,0.1,0.12,'triangle'); beep(1175,0.2,0.18,'triangle'); }
+function sfxWrong(){ initAudio(); beep(220,0,0.18,'square'); beep(165,0.14,0.22,'square'); }
+function sfxWin(){ initAudio(); [523,659,784,1047].forEach((f,i)=>beep(f,i*0.12,0.16,'triangle')); }
+
+/* ================= Drawing ================= */
+function cat(cx,cy,s){ s=s||1; return `<g transform="translate(${cx},${cy}) scale(${s})">
+<path d="M15 -16 q16 0 14 -18" fill="none" stroke="#e8943a" stroke-width="6" stroke-linecap="round"/>
+<ellipse cx="0" cy="-13" rx="16" ry="14" fill="#f3a84e"/>
+<ellipse cx="-7" cy="-1" rx="4.5" ry="3.5" fill="#e8943a"/><ellipse cx="7" cy="-1" rx="4.5" ry="3.5" fill="#e8943a"/>
+<circle cx="0" cy="-31" r="12.5" fill="#f3a84e"/>
+<path d="M-11 -38 L-13 -50 L-2 -41 Z" fill="#f3a84e"/><path d="M11 -38 L13 -50 L2 -41 Z" fill="#f3a84e"/>
+<path d="M-9.5 -40 L-10.5 -47 L-4 -42 Z" fill="#f7cd9c"/><path d="M9.5 -40 L10.5 -47 L4 -42 Z" fill="#f7cd9c"/>
+<circle cx="-4.5" cy="-32" r="1.9" fill="#37291a"/><circle cx="4.5" cy="-32" r="1.9" fill="#37291a"/>
+<path d="M0 -27 l-2.4 -2.2 h4.8 z" fill="#e07a5f"/>
+<g stroke="#cf8a3a" stroke-width="0.8" stroke-linecap="round">
+<line x1="-4" y1="-26" x2="-15" y2="-27"/><line x1="-4" y1="-24" x2="-15" y2="-23"/>
+<line x1="4" y1="-26" x2="15" y2="-27"/><line x1="4" y1="-24" x2="15" y2="-23"/></g></g>`; }
+function tbl(x,y,w){ return `<g><rect x="${x+5}" y="${y+7}" width="7" height="34" rx="2" fill="#b5824a"/>
+<rect x="${x+w-12}" y="${y+7}" width="7" height="34" rx="2" fill="#b5824a"/>
+<rect x="${x}" y="${y}" width="${w}" height="9" rx="3" fill="#d49a57"/></g>`; }
+function crate(x,y,w,h){ const d=10; return `<g><polygon points="${x},${y} ${x+d},${y-d} ${x+w+d},${y-d} ${x+w},${y}" fill="#dcae73" stroke="#a9763d" stroke-width="1.2"/>
+<polygon points="${x+w},${y} ${x+w+d},${y-d} ${x+w+d},${y-d+h} ${x+w},${y+h}" fill="#b5824a" stroke="#a9763d" stroke-width="1.2"/>
+<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#c8975a" stroke="#a9763d" stroke-width="1.2"/></g>`; }
+const GROUND='<ellipse cx="75" cy="98" rx="58" ry="4.5" fill="#000" opacity="0.06"/>';
+function svg(inner){ return `<svg viewBox="0 0 150 110" xmlns="http://www.w3.org/2000/svg">${GROUND}${inner}</svg>`; }
+
+const SCENE = {
+  in: svg('<rect x="48" y="56" width="54" height="40" rx="4" fill="#9c6a39"/><ellipse cx="75" cy="56" rx="27" ry="6" fill="#80552c"/>'
+       + cat(75,94,0.74) + '<path d="M46 72 h58 v20 a4 4 0 0 1 -4 4 h-50 a4 4 0 0 1 -4 -4 z" fill="#c8975a" stroke="#a9763d" stroke-width="1.5"/><path d="M46 73 q29 7 58 0" fill="none" stroke="#a9763d" stroke-width="1.4"/>'),
+  on: svg(tbl(40,58,70)+cat(75,58,0.78)),
+  under: svg(tbl(40,46,70)+cat(75,93,0.64)),
+  next: svg(tbl(16,58,60)+cat(116,92,0.72)),
+  front: svg(tbl(38,52,70)+cat(74,93,0.74)),
+  behind: svg(cat(75,84,0.78)+tbl(40,54,70)),
+  between: svg(crate(14,60,34,34)+crate(102,60,34,34)+cat(75,93,0.64)),
+};
+
+/* preposition data */
+const PREPS = [
+  {id:'in',    word:'in',          zh:'裡面', sent:'The cat is in the box.'},
+  {id:'on',    word:'on',          zh:'上面', sent:'The cat is on the table.'},
+  {id:'under', word:'under',       zh:'下面', sent:'The cat is under the table.'},
+  {id:'next',  word:'next to',     zh:'旁邊', sent:'The cat is next to the table.'},
+  {id:'front', word:'in front of', zh:'前面', sent:'The cat is in front of the table.'},
+  {id:'behind',word:'behind',      zh:'後面', sent:'The cat is behind the table.'},
+  {id:'between',word:'between',     zh:'中間', sent:'The cat is between the boxes.'},
+];
+const byId = Object.fromEntries(PREPS.map(p=>[p.id,p]));
+
+/* in / on / at data (advanced) */
+const INONAT = [
+  {pre:'The book is ', post:' the table.', ans:'on'},
+  {pre:'The clock is ', post:' the wall.', ans:'on'},
+  {pre:'My pen is ', post:' the box.', ans:'in'},
+  {pre:'The students are ', post:' school.', ans:'at'},
+  {pre:'Someone is ', post:' the door.', ans:'at'},
+  {pre:'The toys are ', post:' the room.', ans:'in'},
+  {pre:'The picture is ', post:' the wall.', ans:'on'},
+  {pre:'We are waiting ', post:' the bus stop.', ans:'at'},
+];
+
+/* ================= utils ================= */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function sample(a,n){ return shuffle(a).slice(0,n); }
+function pickOne(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+/* ================= game state ================= */
+let G = { diff:'easy', qs:[], i:0, score:0, streak:0, nOpt:3 };
+
+/* build a set of 10 questions */
+function buildQuestions(diff){
+  const N=10, qs=[];
+  const nOpt = diff==='hard' ? 4 : 3;
+  const placePool = diff==='hard' ? PREPS : PREPS.filter(p=>p.id!=='front'); // keep 'in front of' for hard
+  // decide type mix
+  let types;
+  if(diff==='hard') types = ['prep','prep','prep','pic','pic','pic','ioa','ioa','ioa','prep'];
+  else               types = ['prep','pic','prep','pic','prep','pic','prep','pic','prep','prep'];
+  types = shuffle(types);
+  for(const t of types){
+    if(t==='prep'){
+      const target = pickOne(placePool);
+      const distract = sample(placePool.filter(p=>p.id!==target.id), nOpt-1);
+      const opts = shuffle([target, ...distract]);
+      qs.push({type:'prep', target, opts});
+    } else if(t==='pic'){
+      const target = pickOne(placePool);
+      const distract = sample(placePool.filter(p=>p.id!==target.id), 2);
+      const opts = shuffle([target, ...distract]);
+      qs.push({type:'pic', target, opts});
+    } else {
+      const q = pickOne(INONAT);
+      qs.push({type:'ioa', q, opts:shuffle(['in','on','at'])});
+    }
+  }
+  return qs.slice(0,N);
+}
+
+/* ================= screens ================= */
+const app = document.getElementById('app');
+const bar = document.getElementById('bar');
+
+function showTitle(){
+  bar.classList.add('hidden');
+  synth.cancel();
+  app.innerHTML = `
+    <h1 class="fred">🐱 Where's the Cat?</h1>
+    <div class="tagline">貓咪在哪裡？ 介係詞闖關遊戲</div>
+    <div class="stage" style="max-width:180px;">${SCENE.on}</div>
+    <div class="choose">選一個難度開始（共 10 關）：</div>
+    <div class="btn-row">
+      <button class="btn easy" id="bEasy">★ 基礎<br><small style="font-size:12px;font-weight:600;">in · on · under · next to · behind · between</small></button>
+      <button class="btn hard" id="bHard">★★ 進階<br><small style="font-size:12px;font-weight:600;">＋ in front of ＋ in / on / at</small></button>
+    </div>
+    <div class="tagline" style="margin-top:18px;font-size:13px;">💡 老師可分享螢幕讓全班一起搶答，或讓學生自己在手機／電腦上玩。</div>
+  `;
+  document.getElementById('bEasy').onclick = ()=>start('easy');
+  document.getElementById('bHard').onclick = ()=>start('hard');
+}
+
+function start(diff){
+  initAudio();
+  G = { diff, qs:buildQuestions(diff), i:0, score:0, streak:0, nOpt: diff==='hard'?4:3 };
+  document.getElementById('qtot').textContent = G.qs.length;
+  bar.classList.remove('hidden');
+  renderQ();
+}
+
+function updateBar(){
+  document.getElementById('qnum').textContent = G.i+1;
+  document.getElementById('score').textContent = G.score;
+  document.getElementById('streak').textContent = G.streak;
+  document.getElementById('progFill').style.width = (G.i/G.qs.length*100)+'%';
+}
+
+function renderQ(){
+  updateBar();
+  const q = G.qs[G.i];
+  if(q.type==='prep') renderPrep(q);
+  else if(q.type==='pic') renderPic(q);
+  else renderIOA(q);
+}
+
+/* Type 1: picture -> choose preposition */
+function renderPrep(q){
+  const cls = G.nOpt===4 ? 'c2' : 'c3';
+  app.innerHTML = `
+    <div class="qtext fred">Where is the cat?</div>
+    <div class="qzh">貓咪在哪裡？ 選出正確的字</div>
+    <div class="stage">${SCENE[q.target.id]}</div>
+    <div class="opts ${cls}" id="opts">
+      ${q.opts.map(o=>`<button class="opt" data-id="${o.id}">${o.word}<small>${o.zh}</small></button>`).join('')}
+    </div>
+    <div class="fb" id="fb"></div>
+    <button class="btn big ghost next" id="next">下一題 Next ▶</button>
+  `;
+  speak('Where is the cat?');
+  bindOpts(q.target.id, q.target.sent);
+}
+
+/* Type 2: listen -> choose picture */
+function renderPic(q){
+  app.innerHTML = `
+    <div class="qtext fred">Listen! 🔊</div>
+    <div class="qzh">聽聽看，點出正確的圖</div>
+    <div style="margin:6px 0 16px;"><button class="replay" id="replay">🔊 再聽一次 Play again</button></div>
+    <div class="opts c3" id="opts">
+      ${q.opts.map(o=>`<button class="opt pic" data-id="${o.id}"><div class="stage small" style="margin:0;background:none;padding:0;">${SCENE[o.id]}</div></button>`).join('')}
+    </div>
+    <div class="fb" id="fb"></div>
+    <button class="btn big ghost next" id="next">下一題 Next ▶</button>
+  `;
+  setTimeout(()=>speak(q.target.sent), 350);
+  document.getElementById('replay').onclick = ()=>speak(q.target.sent);
+  bindOpts(q.target.id, q.target.sent);
+}
+
+/* Type 3: in / on / at fill blank */
+function renderIOA(q){
+  const s = q.q;
+  app.innerHTML = `
+    <div class="qtext fred">Choose: in / on / at</div>
+    <div class="qzh">選出正確的介係詞</div>
+    <div class="stage" style="background:#fff8e8;max-width:420px;">
+      <div style="font-family:'Fredoka',sans-serif;font-size:22px;padding:26px 14px;">${s.pre}<span class="blankword"></span>${s.post}</div>
+    </div>
+    <div class="opts c3" id="opts">
+      ${q.opts.map(o=>`<button class="opt" data-id="${o}">${o}</button>`).join('')}
+    </div>
+    <div class="fb" id="fb"></div>
+    <button class="btn big ghost next" id="next">下一題 Next ▶</button>
+  `;
+  bindOpts(s.ans, s.pre.trim()+' '+s.ans+' '+s.post.trim());
+}
+
+/* shared answer handling */
+function bindOpts(correctId, sayText){
+  const opts = Array.from(document.querySelectorAll('#opts .opt'));
+  opts.forEach(el=>{
+    el.onclick = ()=>{
+      const chosen = el.dataset.id;
+      const isRight = chosen===correctId;
+      opts.forEach(o=>o.classList.add('disabled'));
+      const fb = document.getElementById('fb');
+      if(isRight){
+        el.classList.add('correct');
+        sfxCorrect();
+        G.score += 10 + G.streak*2;
+        G.streak += 1;
+        fb.className='fb ok';
+        fb.innerHTML = pickOne(['太棒了！ Great!','答對了！ Well done!','好厲害！ Awesome!','正確！ Perfect!'])
+                       + `<span class="say">🔊 ${sayText}</span>`;
+        speak(sayText);
+      }else{
+        el.classList.add('wrong');
+        sfxWrong();
+        G.streak = 0;
+        const right = opts.find(o=>o.dataset.id===correctId);
+        if(right) right.classList.add('correct');
+        fb.className='fb no';
+        fb.innerHTML = `再試試看！ The answer is <b>${byWord(correctId)}</b>.<span class="say">🔊 ${sayText}</span>`;
+        setTimeout(()=>speak(sayText), 250);
+      }
+      updateBar();
+      const nx = document.getElementById('next');
+      nx.style.display='inline-block';
+      nx.onclick = advance;
+    };
+  });
+}
+function byWord(id){ return byId[id] ? byId[id].word : id; }
+
+function advance(){
+  G.i += 1;
+  if(G.i >= G.qs.length) showEnd();
+  else renderQ();
+}
+
+function showEnd(){
+  synth.cancel();
+  document.getElementById('progFill').style.width='100%';
+  document.getElementById('qnum').textContent = G.qs.length;
+  const max = G.qs.length*10;
+  const pct = G.score/ (max + G.qs.length) ; // approx incl. streak bonus
+  const ratio = Math.min(1, G.score/max);
+  let stars = ratio>=0.9?3: ratio>=0.6?2: ratio>=0.35?1:0;
+  const starStr = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  const msg = stars>=3 ? 'Perfect! 你是介係詞大師！ 🏆'
+            : stars>=2 ? 'Great job! 很棒，再一次會更好！'
+            : stars>=1 ? 'Good try! 多練幾次就上手了！'
+            : 'Keep going! 我們再玩一次吧！';
+  sfxWin();
+  bar.classList.add('hidden');
+  app.innerHTML = `
+    <h1 class="fred">🎉 Finished!</h1>
+    <div class="stars">${starStr}</div>
+    <div class="scorebig">${G.score} 分</div>
+    <div class="endmsg">${msg}</div>
+    <div class="btn-row">
+      <button class="btn big easy" id="again">再玩一次 Play again</button>
+      <button class="btn big ghost" id="home">選難度 Menu</button>
+    </div>
+  `;
+  document.getElementById('again').onclick = ()=>start(G.diff);
+  document.getElementById('home').onclick = showTitle;
+}
+
+/* go */
+showTitle();
+</script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What time is it? 看時鐘說時間</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#2b2d5c; --blue:#1565c0; --orange:#e65100; --teal:#00897b; --red:#c62828; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    font-family:'Nunito','Microsoft JhengHei',-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink); min-height:100vh; padding:22px 16px 60px;
+    background:
+      radial-gradient(1100px 480px at 12% -10%, #e7f1ff 0%, transparent 60%),
+      radial-gradient(950px 480px at 100% 0%, #fff2dd 0%, transparent 55%),
+      linear-gradient(180deg,#f3f8ff 0%, #fdf7ee 100%);
+  }
+  .container{ max-width:1100px; margin:0 auto; }
+  h1{ font-family:'Fredoka',sans-serif; text-align:center; font-size:38px; margin-bottom:4px; }
+  .subtitle{ text-align:center; color:#6b6f93; font-size:15px; margin-bottom:18px; }
+
+  .controls{ display:flex; justify-content:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+  .speed-btn{ font-family:'Fredoka',sans-serif; padding:9px 20px; border:2px solid #d6dcef; border-radius:24px;
+    background:#fff; font-size:15px; cursor:pointer; color:#5a5f86; transition:all .15s; }
+  .speed-btn.active{ border-color:var(--ink); background:var(--ink); color:#fff; }
+  .voice-status{ text-align:center; font-size:13px; color:#9aa0c0; margin-bottom:16px; }
+
+  .askbar{ text-align:center; margin-bottom:26px; }
+  .ask{ font-family:'Fredoka',sans-serif; cursor:pointer; border:none; background:#fff; border:2px solid #d6dcef;
+    color:var(--ink); border-radius:30px; padding:12px 26px; font-size:19px; box-shadow:0 4px 14px rgba(40,45,92,.08); transition:all .12s; }
+  .ask:hover{ transform:translateY(-2px); border-color:var(--blue); }
+  .ask.speaking{ background:#fff8e1; box-shadow:0 0 0 4px rgba(255,193,7,.5); }
+  .ask small{ display:block; font-family:'Nunito',sans-serif; font-weight:700; font-size:13px; color:#9398bb; margin-top:2px; }
+
+  section{ margin-bottom:34px; }
+  h2{ font-family:'Fredoka',sans-serif; font-size:21px; color:#fff; padding:8px 16px; border-radius:12px;
+    display:inline-block; box-shadow:0 4px 12px rgba(0,0,0,.08); }
+  h2.blue{ background:var(--blue); } h2.orange{ background:var(--orange); } h2.teal{ background:var(--teal); }
+  .hint{ font-size:14px; color:#6b6f93; margin:10px 2px 16px; line-height:1.7; }
+  .hint b.orange{ color:var(--orange); } .hint b.teal{ color:var(--teal); } .hint b.blue{ color:var(--blue); }
+
+  .grid{ display:grid; gap:14px; }
+  .grid.c6{ grid-template-columns:repeat(6,1fr); }
+  .grid.c3{ grid-template-columns:repeat(3,1fr); }
+
+  .card{ background:#fff; border:2px solid #eef1fb; border-radius:16px; padding:10px 8px 12px; cursor:pointer;
+    text-align:center; transition:transform .12s, box-shadow .15s, border-color .15s; box-shadow:0 4px 12px rgba(40,45,92,.06); }
+  .card:hover{ transform:translateY(-3px); box-shadow:0 10px 20px rgba(40,45,92,.12); }
+  .card.speaking{ box-shadow:0 0 0 4px rgba(255,193,7,.6); }
+  .card .clock{ max-width:120px; margin:0 auto 4px; }
+  .card .clock svg{ width:100%; height:auto; display:block; }
+  .card .digi{ font-family:'Fredoka',sans-serif; font-size:20px; color:var(--ink); line-height:1; }
+  .card .phrase{ font-size:13.5px; font-weight:700; color:#555a80; margin-top:3px; }
+  .k-blue{ color:var(--blue); font-weight:800; }
+  .k-orange{ color:var(--orange); font-weight:800; }
+  .k-teal{ color:var(--teal); font-weight:800; }
+
+  .legend{ display:flex; justify-content:center; gap:20px; font-size:13px; color:#555a80; margin:2px 0 4px; flex-wrap:wrap; }
+  .legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .legend i{ width:22px; height:4px; border-radius:3px; display:inline-block; }
+
+  .footer-tip{ margin-top:8px; padding:16px 20px; background:#fff8e8; border-radius:14px; font-size:14px;
+    color:#6b5a33; line-height:1.8; border:1.5px solid #ffe7b0; }
+  .footer-tip b{ color:#c97a00; }
+
+  @media (max-width:900px){ .grid.c6{ grid-template-columns:repeat(4,1fr); } }
+  @media (max-width:600px){ .grid.c6{ grid-template-columns:repeat(3,1fr); } .grid.c3{ grid-template-columns:1fr; } h1{ font-size:28px; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>⏰ What time is it?</h1>
+  <p class="subtitle">看時鐘、聽時間、跟著唸。點任何一個時鐘就會唸給你聽。</p>
+
+  <div class="controls">
+    <button class="speed-btn active" data-rate="0.85">Normal 正常</button>
+    <button class="speed-btn" data-rate="0.6">Slow 慢速</button>
+    <button class="speed-btn" data-rate="0.42">Very Slow 超慢</button>
+  </div>
+  <div class="voice-status" id="voiceStatus">準備中…</div>
+
+  <div class="askbar">
+    <button class="ask" id="askBtn">🔊 What time is it?<small>現在幾點？（先問這一句，再看時鐘回答）</small></button>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#1565c0"></i> 短的藍針 = 時針 hour hand</span>
+    <span><i style="background:#e65100"></i> 長的橘針 = 分針 minute hand</span>
+  </div>
+
+  <!-- Group 1 -->
+  <section>
+    <h2 class="blue">Group 1 ✦ o'clock 整點</h2>
+    <p class="hint">分針指到 <b class="blue">12</b>（正上方）就是整點，說 <b class="blue">"It's ___ o'clock."</b></p>
+    <div class="grid c6" id="grid1"></div>
+  </section>
+
+  <!-- Group 2 -->
+  <section>
+    <h2 class="orange">Group 2 ✦ half past 半點（30 分）</h2>
+    <p class="hint">分針指到 <b class="orange">6</b>（正下方）＝過了半小時，說 <b class="orange">"half past ___"</b>（___ 唸「現在這一點」）。<br>也可以直接唸數字：3:30 = <b>three thirty</b>。</p>
+    <div class="grid c6" id="grid2"></div>
+  </section>
+
+  <!-- Group 3 -->
+  <section>
+    <h2 class="teal">Group 3 ✦ quarter 一刻鐘（15 / 45 分）</h2>
+    <p class="hint">
+      15 分：分針到 <b class="teal">3</b>，說 <b class="teal">"quarter past ___"</b>（過了一刻，___ 唸現在這一點）。<br>
+      45 分：分針到 <b class="teal">9</b>，說 <b class="teal">"quarter to ___"</b>（再一刻就到，___ 唸<b>下一點</b>）。
+    </p>
+    <div class="grid c3" id="grid3"></div>
+  </section>
+
+  <div class="footer-tip">
+    💡 <b>兩種說法都對：</b>教小朋友時可以先用最簡單的「直接唸數字」——4:15 就說 <b>four fifteen</b>、7:45 說 <b>seven forty-five</b>；等熟了再教 quarter past / quarter to 的傳統說法。<br>
+    🌞 <b>上午下午：</b>中午 12 點前是 <b>a.m.</b>（上午），中午到晚上是 <b>p.m.</b>（下午）。例如 <b>eight a.m.</b>＝早上八點、<b>eight p.m.</b>＝晚上八點。
+  </div>
+</div>
+
+<script>
+/* ---------- Speech ---------- */
+const synth = window.speechSynthesis;
+let rate = 0.85, preferredVoice = null;
+function pickVoice(){
+  const voices = synth.getVoices(); if(!voices.length) return;
+  for(const lang of ['en-US','en-GB','en-AU','en-CA']){
+    const nat = voices.find(v=>v.lang===lang && /natural|neural|enhanced|premium|google|samantha|alex|daniel|karen/i.test(v.name));
+    if(nat){ preferredVoice=nat; break; }
+    const any = voices.find(v=>v.lang===lang); if(any && !preferredVoice) preferredVoice=any;
+  }
+  if(!preferredVoice) preferredVoice = voices.find(v=>v.lang.startsWith('en'));
+  document.getElementById('voiceStatus').textContent =
+    preferredVoice ? '✓ 使用語音：'+preferredVoice.name+' ('+preferredVoice.lang+')'
+                   : '⚠ 沒找到英語語音，請用 Chrome / Edge / Safari 開啟';
+}
+synth.onvoiceschanged = pickVoice; pickVoice();
+function speak(text, el){
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='en-US'; u.rate=rate; if(preferredVoice) u.voice=preferredVoice;
+  if(el){ el.classList.add('speaking'); u.onend=()=>el.classList.remove('speaking'); u.onerror=()=>el.classList.remove('speaking'); }
+  synth.speak(u);
+}
+document.querySelectorAll('.speed-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.speed-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); rate = parseFloat(btn.dataset.rate);
+  });
+});
+document.getElementById('askBtn').addEventListener('click', function(){ speak('What time is it?', this); });
+
+/* ---------- Clock drawing ---------- */
+const W=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+function clockSVG(h,m){
+  let ticks='';
+  for(let i=0;i<12;i++){ const a=i*30*Math.PI/180;
+    const x1=(50+40*Math.sin(a)).toFixed(1), y1=(50-40*Math.cos(a)).toFixed(1);
+    const x2=(50+44*Math.sin(a)).toFixed(1), y2=(50-44*Math.cos(a)).toFixed(1);
+    ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#94a3d4" stroke-width="${i%3===0?2.2:1}"/>`; }
+  let nums='';
+  for(let n=1;n<=12;n++){ const a=n*30*Math.PI/180;
+    const x=(50+33*Math.sin(a)).toFixed(1), y=(50-33*Math.cos(a)).toFixed(1);
+    nums+=`<text x="${x}" y="${y}" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#2b2d5c" text-anchor="middle" dominant-baseline="central">${n}</text>`; }
+  const ma=m*6*Math.PI/180, ha=((h%12)+m/60)*30*Math.PI/180;
+  const mx=(50+31*Math.sin(ma)).toFixed(1), my=(50-31*Math.cos(ma)).toFixed(1);
+  const hx=(50+20*Math.sin(ha)).toFixed(1), hy=(50-20*Math.cos(ha)).toFixed(1);
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="46" fill="#f7faff" stroke="#2b2d5c" stroke-width="2.5"/>
+    ${ticks}${nums}
+    <line x1="50" y1="50" x2="${hx}" y2="${hy}" stroke="#1565c0" stroke-width="4" stroke-linecap="round"/>
+    <line x1="50" y1="50" x2="${mx}" y2="${my}" stroke="#e65100" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="50" cy="50" r="3.2" fill="#2b2d5c"/></svg>`;
+}
+function digi(h,m){ return h+':'+String(m).padStart(2,'0'); }
+
+/* ---------- Build cards ---------- */
+function makeCard(h, m, phraseHtml, sayText){
+  const btn = document.createElement('button');
+  btn.className = 'card';
+  btn.innerHTML = `<div class="clock">${clockSVG(h,m)}</div><div class="digi">${digi(h,m)}</div><div class="phrase">${phraseHtml}</div>`;
+  btn.addEventListener('click', ()=> speak(sayText, btn));
+  return btn;
+}
+
+/* Group 1: o'clock 1-12 */
+const g1 = document.getElementById('grid1');
+for(let h=1; h<=12; h++){
+  const say = `It's ${W[h]} o'clock.`;
+  g1.appendChild(makeCard(h,0, `It's ${W[h]} <span class="k-blue">o'clock</span>.`, say));
+}
+
+/* Group 2: half past */
+const g2 = document.getElementById('grid2');
+[1,4,6,8,10,12].forEach(h=>{
+  const say = `It's half past ${W[h]}.`;
+  g2.appendChild(makeCard(h,30, `It's <span class="k-orange">half past</span> ${W[h]}.`, say));
+});
+
+/* Group 3: quarter past / quarter to */
+const g3 = document.getElementById('grid3');
+const quarters = [
+  {h:1, m:15, type:'past'},
+  {h:4, m:15, type:'past'},
+  {h:6, m:15, type:'past'},
+  {h:2, m:45, type:'to'},
+  {h:7, m:45, type:'to'},
+  {h:11,m:45, type:'to'},
+];
+quarters.forEach(q=>{
+  if(q.type==='past'){
+    const say = `It's quarter past ${W[q.h]}.`;
+    g3.appendChild(makeCard(q.h,15, `It's <span class="k-teal">quarter past</span> ${W[q.h]}.`, say));
+  } else {
+    const nextH = q.h+1;
+    const say = `It's quarter to ${W[nextH]}.`;
+    g3.appendChild(makeCard(q.h,45, `It's <span class="k-teal">quarter to</span> ${W[nextH]}.`, say));
+  }
+});
+</script>
+</body>
+</html>
