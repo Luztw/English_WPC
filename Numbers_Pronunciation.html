@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numbers 數字發音練習</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif;
+    background: #f5f7fa;
+    color: #1a237e;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  h1 {
+    text-align: center;
+    font-size: 36px;
+    margin-bottom: 6px;
+    color: #1a237e;
+  }
+  .subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 18px;
+    font-size: 15px;
+  }
+
+  /* speed toggle */
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .speed-btn {
+    padding: 10px 22px;
+    border: 2px solid #ccc;
+    border-radius: 24px;
+    background: white;
+    font-size: 15px;
+    cursor: pointer;
+    color: #555;
+    transition: all 0.15s;
+  }
+  .speed-btn.active {
+    border-color: #1565c0;
+    background: #1565c0;
+    color: white;
+    font-weight: bold;
+  }
+  .voice-status {
+    text-align: center;
+    font-size: 13px;
+    color: #999;
+    margin-bottom: 20px;
+  }
+
+  /* section */
+  section { margin-bottom: 32px; }
+  h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    color: white;
+    display: inline-block;
+  }
+  h2.blue { background: #1565c0; }
+  h2.orange { background: #e65100; }
+  h2.teal { background: #00897b; }
+  h2.red { background: #c62828; }
+  .hint {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 14px;
+    padding-left: 4px;
+  }
+  .hint b.orange { color: #e65100; }
+  .hint b.teal { color: #00897b; }
+
+  /* number grid */
+  .grid {
+    display: grid;
+    gap: 10px;
+  }
+  .grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+  .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+  .card {
+    border: none;
+    border-radius: 14px;
+    padding: 18px 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.1s, box-shadow 0.15s;
+    font-family: inherit;
+    user-select: none;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+  }
+  .card:active { transform: translateY(0); }
+  .card.speaking {
+    box-shadow: 0 0 0 4px rgba(255,193,7,0.6);
+    transform: translateY(-2px);
+  }
+
+  .card.blue { background: #e3f2fd; }
+  .card.orange { background: #fff3e0; }
+  .card.teal { background: #e0f2f1; }
+
+  .card .num {
+    font-size: 42px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .card.blue .num { color: #1565c0; }
+  .card.orange .num { color: #e65100; }
+  .card.teal .num { color: #00897b; }
+
+  .card .word {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a237e;
+  }
+  .stress-teen { color: #e65100; font-weight: 800; }
+  .stress-ty { color: #00897b; font-weight: 800; }
+
+  /* tricky pairs */
+  .pair-card {
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    border-radius: 14px;
+    padding: 16px 10px;
+    text-align: center;
+  }
+  .pair-half {
+    cursor: pointer;
+    padding: 12px 6px;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+  .pair-half:hover { background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .pair-half.speaking { background: #fff8e1; box-shadow: 0 0 0 3px rgba(255,193,7,0.5); }
+  .pair-half .num { font-size: 44px; font-weight: 900; line-height: 1; }
+  .pair-half .word { font-size: 18px; font-weight: 800; margin-top: 4px; }
+  .pair-half.teen .num { color: #e65100; }
+  .pair-half.ty .num { color: #00897b; }
+  .pair-divider {
+    margin: 10px 0;
+    font-size: 12px;
+    color: #c62828;
+    font-weight: bold;
+    border-top: 1px dashed #bdbdbd;
+    position: relative;
+    height: 14px;
+  }
+  .pair-divider span {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fafafa;
+    padding: 0 8px;
+  }
+
+  .footer-tip {
+    margin-top: 24px;
+    padding: 14px 18px;
+    background: #fff8e1;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #5d4037;
+    line-height: 1.6;
+  }
+  .footer-tip b { color: #e65100; }
+
+  @media (max-width: 700px) {
+    .grid.cols-5 { grid-template-columns: repeat(3, 1fr); }
+    .grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid.cols-3 { grid-template-columns: 1fr; }
+    .card .num { font-size: 36px; }
+    h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🔊 Numbers 數字發音練習</h1>
+  <p class="subtitle">點任何一張卡片就會唸給你聽。可以重複點。</p>
+
+  <div class="controls">
+    <button class="speed-btn active" data-rate="0.85">Normal 正常</button>
+    <button class="speed-btn" data-rate="0.6">Slow 慢速</button>
+    <button class="speed-btn" data-rate="0.4">Very Slow 超慢</button>
+  </div>
+  <div class="voice-status" id="voiceStatus">準備中…</div>
+
+  <!-- 1-10 -->
+  <section>
+    <h2 class="blue">Group 1 ✦ 1 to 10</h2>
+    <p class="hint">Listen and repeat 跟著唸。</p>
+    <div class="grid cols-5" id="grid1"></div>
+  </section>
+
+  <!-- 11-20 -->
+  <section>
+    <h2 class="orange">Group 2 ✦ 11 to 20</h2>
+    <p class="hint">重音在 <b class="orange">‑TEEN</b>，唸長一點、大聲一點。</p>
+    <div class="grid cols-5" id="grid2"></div>
+  </section>
+
+  <!-- 20-100 -->
+  <section>
+    <h2 class="teal">Group 3 ✦ 20 to 100</h2>
+    <p class="hint">重音在 <b class="teal">前面</b>，後面的 ‑ty 要唸短、唸輕。</p>
+    <div class="grid cols-4" id="grid3"></div>
+  </section>
+
+  <!-- Tricky pairs -->
+  <section>
+    <h2 class="red">Tricky Pairs! 容易混淆</h2>
+    <p class="hint">上下分別點，連續比對 13 vs 30、14 vs 40、15 vs 50。</p>
+    <div class="grid cols-3" id="pairs"></div>
+  </section>
+
+  <div class="footer-tip">
+    💡 <b>練習小撇步：</b>13、14、15…的尾巴 <b>‑teen</b> 要拉長唸；30、40、50… 的尾巴 <b>‑ty</b> 要短促帶過。實在分不清就連續點 13 → 30 → 13 → 30，聽 5 次就抓得到差別了。
+  </div>
+</div>
+
+<script>
+const synth = window.speechSynthesis;
+let rate = 0.85;
+let preferredVoice = null;
+
+// pick the best English voice when voices load
+function pickVoice() {
+  const voices = synth.getVoices();
+  if (!voices.length) return;
+  // prefer en-US > en-GB > any en-*
+  const order = ['en-US', 'en-GB', 'en-AU', 'en-CA'];
+  for (const lang of order) {
+    // prefer non-default named voices that sound natural
+    const natural = voices.find(v => v.lang === lang && /natural|neural|enhanced|premium|google|samantha|alex|daniel|karen/i.test(v.name));
+    if (natural) { preferredVoice = natural; break; }
+    const any = voices.find(v => v.lang === lang);
+    if (any && !preferredVoice) preferredVoice = any;
+  }
+  if (!preferredVoice) preferredVoice = voices.find(v => v.lang.startsWith('en'));
+  document.getElementById('voiceStatus').textContent =
+    preferredVoice ? '✓ 使用語音：' + preferredVoice.name + ' (' + preferredVoice.lang + ')'
+                   : '⚠ 沒找到英語語音，請用 Chrome 或 Edge 瀏覽器開啟';
+}
+synth.onvoiceschanged = pickVoice;
+pickVoice();
+
+function speak(text, el) {
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = rate;
+  if (preferredVoice) u.voice = preferredVoice;
+  if (el) {
+    el.classList.add('speaking');
+    u.onend = () => el.classList.remove('speaking');
+    u.onerror = () => el.classList.remove('speaking');
+  }
+  synth.speak(u);
+}
+
+// speed buttons
+document.querySelectorAll('.speed-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    rate = parseFloat(btn.dataset.rate);
+  });
+});
+
+// build cards
+function makeCard(num, word, colorClass, stressClass, stressPart) {
+  const btn = document.createElement('button');
+  btn.className = 'card ' + colorClass;
+  let wordHtml = word;
+  if (stressPart && stressClass) {
+    const idx = word.toLowerCase().indexOf(stressPart);
+    if (idx >= 0) {
+      wordHtml = word.slice(0, idx) +
+        '<span class="' + stressClass + '">' + word.slice(idx, idx + stressPart.length) + '</span>' +
+        word.slice(idx + stressPart.length);
+    }
+  }
+  btn.innerHTML = '<div class="num">' + num + '</div><div class="word">' + wordHtml + '</div>';
+  btn.addEventListener('click', () => speak(word, btn));
+  return btn;
+}
+
+const group1 = [
+  [1,'one'],[2,'two'],[3,'three'],[4,'four'],[5,'five'],
+  [6,'six'],[7,'seven'],[8,'eight'],[9,'nine'],[10,'ten']
+];
+group1.forEach(([n,w]) => document.getElementById('grid1').appendChild(makeCard(n, w, 'blue')));
+
+const group2 = [
+  [11,'eleven',null],[12,'twelve',null],
+  [13,'thirteen','teen'],[14,'fourteen','teen'],[15,'fifteen','teen'],
+  [16,'sixteen','teen'],[17,'seventeen','teen'],[18,'eighteen','teen'],
+  [19,'nineteen','teen'],[20,'twenty',null]
+];
+group2.forEach(([n,w,s]) => document.getElementById('grid2').appendChild(makeCard(n, w, 'orange', 'stress-teen', s)));
+
+const group3 = [
+  [20,'twenty','twen'],[30,'thirty','thir'],[40,'forty','for'],[50,'fifty','fif'],
+  [60,'sixty','six'],[70,'seventy','seven'],[80,'eighty','eigh'],[90,'ninety','nine'],
+  [100,'one hundred',null]
+];
+group3.forEach(([n,w,s]) => {
+  const stressPart = s;
+  const btn = document.createElement('button');
+  btn.className = 'card teal';
+  let wordHtml = w;
+  if (stressPart) {
+    const idx = w.toLowerCase().indexOf(stressPart);
+    if (idx >= 0) {
+      wordHtml = '<span class="stress-ty">' + w.slice(idx, idx + stressPart.length) + '</span>' + w.slice(idx + stressPart.length);
+    }
+  }
+  btn.innerHTML = '<div class="num">' + n + '</div><div class="word">' + wordHtml + '</div>';
+  btn.addEventListener('click', () => speak(w, btn));
+  document.getElementById('grid3').appendChild(btn);
+});
+
+// tricky pairs
+const pairs = [
+  [13,'thirteen','thir',30,'thirty'],
+  [14,'fourteen','four',40,'forty'],
+  [15,'fifteen','fif',50,'fifty']
+];
+pairs.forEach(([n1,w1,base,n2,w2]) => {
+  const card = document.createElement('div');
+  card.className = 'pair-card';
+
+  const top = document.createElement('div');
+  top.className = 'pair-half teen';
+  top.innerHTML = '<div class="num">' + n1 + '</div><div class="word">' + base + '<span class="stress-teen">TEEN</span></div>';
+  top.addEventListener('click', () => speak(w1, top));
+
+  const div = document.createElement('div');
+  div.className = 'pair-divider';
+  div.innerHTML = '<span>VS</span>';
+
+  const bot = document.createElement('div');
+  bot.className = 'pair-half ty';
+  bot.innerHTML = '<div class="num">' + n2 + '</div><div class="word"><span class="stress-ty">' + base.toUpperCase() + '</span>ty</div>';
+  bot.addEventListener('click', () => speak(w2, bot));
+
+  card.appendChild(top);
+  card.appendChild(div);
+  card.appendChild(bot);
+  document.getElementById('pairs').appendChild(card);
+});
+</script>
+</body>
+</html>

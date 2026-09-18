@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numbers Game 數字遊樂園</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: #1a237e;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    color: white;
+    margin-bottom: 16px;
+  }
+  header h1 { font-size: 32px; margin-bottom: 4px; }
+  header p { font-size: 14px; opacity: 0.9; }
+
+  /* ---- game menu ---- */
+  .menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .game-btn {
+    background: white;
+    border: none;
+    border-radius: 18px;
+    padding: 22px 18px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .game-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+  .game-btn.active {
+    outline: 4px solid #ffd54f;
+    outline-offset: -4px;
+  }
+  .game-btn .icon { font-size: 36px; margin-bottom: 6px; }
+  .game-btn .title { font-size: 18px; font-weight: 800; color: #1a237e; margin-bottom: 4px; }
+  .game-btn .desc { font-size: 13px; color: #666; line-height: 1.4; }
+
+  /* ---- stage (game area) ---- */
+  .stage {
+    background: white;
+    border-radius: 20px;
+    padding: 24px;
+    min-height: 400px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    position: relative;
+  }
+
+  .stage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .stage-title { font-size: 22px; font-weight: 800; color: #1a237e; }
+
+  .score-box {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .score-chip {
+    background: #fff8e1;
+    border: 2px solid #ffb300;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 15px;
+    color: #e65100;
+  }
+  .score-chip.round { background: #e3f2fd; border-color: #1565c0; color: #1565c0; }
+
+  /* ---- controls ---- */
+  .difficulty {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .diff-btn {
+    padding: 8px 16px;
+    border: 2px solid #ccc;
+    border-radius: 20px;
+    background: white;
+    font-size: 14px;
+    cursor: pointer;
+    color: #555;
+    font-family: inherit;
+  }
+  .diff-btn.active {
+    border-color: #1565c0;
+    background: #1565c0;
+    color: white;
+    font-weight: bold;
+  }
+
+  .primary-btn {
+    padding: 14px 32px;
+    background: #ff5722;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 4px 12px rgba(255,87,34,0.4);
+    transition: transform 0.15s;
+  }
+  .primary-btn:hover { transform: translateY(-2px); }
+  .primary-btn.big { font-size: 22px; padding: 18px 40px; }
+  .primary-btn.green { background: #43a047; box-shadow: 0 4px 12px rgba(67,160,71,0.4); }
+
+  /* ---- Game 1: Listen & Click ---- */
+  .listen-area {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .listen-prompt {
+    font-size: 20px;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .speaker {
+    display: inline-block;
+    font-size: 100px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    user-select: none;
+  }
+  .speaker:hover { transform: scale(1.1); }
+  .speaker.playing { animation: pulse 0.6s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+
+  .answer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 720px;
+    margin: 24px auto 0;
+  }
+  .answer-btn {
+    padding: 24px 8px;
+    font-size: 36px;
+    font-weight: 900;
+    border: 3px solid #1565c0;
+    background: #e3f2fd;
+    color: #1565c0;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .answer-btn:hover:not(:disabled) {
+    background: #1565c0;
+    color: white;
+    transform: translateY(-2px);
+  }
+  .answer-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+  .answer-btn.correct {
+    background: #43a047 !important;
+    color: white !important;
+    border-color: #43a047 !important;
+    animation: bounce 0.5s;
+  }
+  .answer-btn.wrong {
+    background: #e53935 !important;
+    color: white !important;
+    border-color: #e53935 !important;
+    animation: shake 0.4s;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  .feedback {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 20px;
+    min-height: 40px;
+  }
+  .feedback.win { color: #43a047; }
+  .feedback.lose { color: #e53935; }
+
+  /* ---- Game 2: Number Rain ---- */
+  .rain-area {
+    position: relative;
+    height: 420px;
+    background: #e3f2fd;
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .target-display {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    padding: 10px 26px;
+    border-radius: 24px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    z-index: 10;
+    font-size: 20px;
+    font-weight: bold;
+    color: #1a237e;
+  }
+  .target-display .target-num {
+    font-size: 28px;
+    color: #e65100;
+    margin-left: 8px;
+  }
+  .falling {
+    position: absolute;
+    padding: 12px 18px;
+    background: white;
+    border: 3px solid #1565c0;
+    color: #1565c0;
+    border-radius: 12px;
+    font-size: 32px;
+    font-weight: 900;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    transition: transform 0.1s;
+  }
+  .falling:hover { transform: scale(1.1); }
+  .falling.pop {
+    animation: pop 0.3s forwards;
+    pointer-events: none;
+  }
+  @keyframes pop {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  /* ---- Game 3: Memory ---- */
+  .memory-area {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .memory-display {
+    min-height: 140px;
+    background: #f5f5f5;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    font-size: 72px;
+    font-weight: 900;
+    color: #1565c0;
+    margin: 20px 0;
+    padding: 20px;
+    flex-wrap: wrap;
+  }
+  .memory-display .memory-num {
+    animation: fadeIn 0.4s;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .memory-prompt {
+    font-size: 18px;
+    color: #666;
+    margin: 12px 0;
+  }
+
+  /* ---- Confetti ---- */
+  .confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    z-index: 1000;
+    pointer-events: none;
+    animation: fall 3s linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(720deg); }
+  }
+
+  /* ---- responsive ---- */
+  @media (max-width: 700px) {
+    .answer-grid { grid-template-columns: repeat(2, 1fr); }
+    .answer-btn { font-size: 28px; padding: 18px 6px; }
+    .memory-display { font-size: 48px; gap: 12px; }
+    .speaker { font-size: 70px; }
+    header h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🎮 Numbers Game 數字遊樂園</h1>
+    <p>選一個遊戲開始玩！Choose a game and start!</p>
+  </header>
+
+  <!-- Game menu -->
+  <div class="menu">
+    <button class="game-btn" data-game="listen">
+      <div class="icon">👂</div>
+      <div class="title">Listen & Click</div>
+      <div class="desc">聽發音，點對的數字（適合初學者）</div>
+    </button>
+    <button class="game-btn" data-game="rain">
+      <div class="icon">🌧️</div>
+      <div class="title">Number Rain</div>
+      <div class="desc">看到目標數字就快點它（適合中級）</div>
+    </button>
+    <button class="game-btn" data-game="memory">
+      <div class="icon">🧠</div>
+      <div class="title">Memory Chain</div>
+      <div class="desc">記住數字串，用英文唸出來（適合進階）</div>
+    </button>
+  </div>
+
+  <!-- Game stage -->
+  <div class="stage" id="stage">
+    <div style="text-align:center; padding: 80px 20px; color: #999;">
+      <div style="font-size: 80px; margin-bottom: 16px;">👆</div>
+      <p style="font-size: 18px;">選一個遊戲開始 Pick a game above!</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ SPEECH ============
+const synth = window.speechSynthesis;
+let preferredVoice = null;
+function pickVoice() {
+  const voices = synth.getVoices();
+  if (!voices.length) return;
+  const order = ['en-US', 'en-GB', 'en-AU'];
+  for (const lang of order) {
+    const natural = voices.find(v => v.lang === lang && /natural|neural|enhanced|premium|google|samantha|alex|karen/i.test(v.name));
+    if (natural) { preferredVoice = natural; break; }
+    if (!preferredVoice) preferredVoice = voices.find(v => v.lang === lang);
+  }
+  if (!preferredVoice) preferredVoice = voices.find(v => v.lang.startsWith('en'));
+}
+synth.onvoiceschanged = pickVoice;
+pickVoice();
+
+function speak(text, rate = 0.85, onEnd) {
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = rate;
+  if (preferredVoice) u.voice = preferredVoice;
+  if (onEnd) u.onend = onEnd;
+  synth.speak(u);
+}
+
+// number → word
+const NUM_WORDS = {
+  1:'one',2:'two',3:'three',4:'four',5:'five',6:'six',7:'seven',8:'eight',9:'nine',10:'ten',
+  11:'eleven',12:'twelve',13:'thirteen',14:'fourteen',15:'fifteen',16:'sixteen',
+  17:'seventeen',18:'eighteen',19:'nineteen',20:'twenty',
+  30:'thirty',40:'forty',50:'fifty',60:'sixty',70:'seventy',80:'eighty',90:'ninety',100:'one hundred'
+};
+const numToWord = n => NUM_WORDS[n] || String(n);
+
+// ============ CONFETTI ============
+function confetti() {
+  const colors = ['#f44336','#ff9800','#ffeb3b','#4caf50','#2196f3','#9c27b0','#e91e63'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = Math.random() * 0.5 + 's';
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+// ============ STATE ============
+let currentGame = null;
+let score = 0, round = 0;
+let difficulty = 'easy'; // easy | med | hard
+const stage = document.getElementById('stage');
+
+// ============ GAME 1: LISTEN & CLICK ============
+function renderListen() {
+  const pool = getPool();
+  let target = null, locked = false;
+
+  stage.innerHTML = `
+    <div class="stage-header">
+      <div class="stage-title">👂 Listen &amp; Click</div>
+      <div class="score-box">
+        <div class="score-chip round">Round ${round}</div>
+        <div class="score-chip">⭐ ${score}</div>
+      </div>
+    </div>
+    <div class="difficulty">
+      <button class="diff-btn ${difficulty==='easy'?'active':''}" data-d="easy">Easy 1-10</button>
+      <button class="diff-btn ${difficulty==='med'?'active':''}" data-d="med">Medium 1-20</button>
+      <button class="diff-btn ${difficulty==='hard'?'active':''}" data-d="hard">Hard 20-100</button>
+    </div>
+    <div class="listen-area">
+      <p class="listen-prompt">Click the speaker to hear the number 點喇叭聽發音</p>
+      <div class="speaker" id="speaker">🔊</div>
+      <p class="listen-prompt" style="margin-top:10px; font-size:14px; color:#999;">Which number did you hear? 你聽到哪個數字？</p>
+      <div class="answer-grid" id="answerGrid"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  `;
+
+  stage.querySelectorAll('.diff-btn').forEach(b => {
+    b.onclick = () => { difficulty = b.dataset.d; score = 0; round = 0; renderListen(); };
+  });
+
+  function newRound() {
+    locked = false;
+    round++;
+    const pool = getPool();
+    target = pool[Math.floor(Math.random() * pool.length)];
+    // pick 3 distractors
+    const others = pool.filter(n => n !== target).sort(() => Math.random() - 0.5).slice(0, 3);
+    const options = [target, ...others].sort(() => Math.random() - 0.5);
+    // for hard mode, include tricky confusion pairs if applicable
+    if (difficulty === 'hard' && target >= 30 && target % 10 === 0) {
+      const teenVer = target / 10 + 10; // 30→13, 40→14
+      if (teenVer >= 13 && teenVer <= 19 && !options.includes(teenVer)) {
+        options[0] = teenVer;
+      }
+    }
+    const grid = document.getElementById('answerGrid');
+    grid.innerHTML = '';
+    options.forEach(n => {
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      btn.textContent = n;
+      btn.onclick = () => handleAnswer(btn, n);
+      grid.appendChild(btn);
+    });
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = 'feedback';
+    playTarget();
+  }
+
+  function playTarget() {
+    const sp = document.getElementById('speaker');
+    sp.classList.add('playing');
+    speak(numToWord(target), 0.8, () => sp.classList.remove('playing'));
+  }
+
+  function handleAnswer(btn, n) {
+    if (locked) return;
+    locked = true;
+    const fb = document.getElementById('feedback');
+    document.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+    if (n === target) {
+      btn.classList.add('correct');
+      score++;
+      fb.textContent = '✨ Correct! 答對了！';
+      fb.className = 'feedback win';
+      if (score % 5 === 0) confetti();
+      setTimeout(newRound, 1400);
+    } else {
+      btn.classList.add('wrong');
+      // reveal correct
+      document.querySelectorAll('.answer-btn').forEach(b => {
+        if (parseInt(b.textContent) === target) b.classList.add('correct');
+      });
+      fb.innerHTML = `❌ It was <b>${target}</b> (${numToWord(target)})`;
+      fb.className = 'feedback lose';
+      setTimeout(newRound, 2200);
+    }
+    // update chips
+    stage.querySelector('.score-chip:not(.round)').textContent = '⭐ ' + score;
+    stage.querySelector('.score-chip.round').textContent = 'Round ' + round;
+  }
+
+  document.getElementById('speaker').onclick = playTarget;
+  newRound();
+}
+
+function getPool() {
+  if (difficulty === 'easy') return [1,2,3,4,5,6,7,8,9,10];
+  if (difficulty === 'med') return [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
+  // hard: focus on tricky pairs and tens
+  return [13,14,15,16,17,18,19,20,30,40,50,60,70,80,90,100];
+}
+
+// ============ GAME 2: NUMBER RAIN ============
+let rainInterval = null, rainSpawn = null;
+function renderRain() {
+  if (rainInterval) clearInterval(rainInterval);
+  if (rainSpawn) clearInterval(rainSpawn);
+
+  const pool = getPool();
+  let target = pool[Math.floor(Math.random() * pool.length)];
+  let localScore = 0, misses = 0;
+  const maxMisses = 3;
+
+  stage.innerHTML = `
+    <div class="stage-header">
+      <div class="stage-title">🌧️ Number Rain</div>
+      <div class="score-box">
+        <div class="score-chip round">❤️ ${maxMisses - misses}</div>
+        <div class="score-chip">⭐ ${localScore}</div>
+      </div>
+    </div>
+    <div class="difficulty">
+      <button class="diff-btn ${difficulty==='easy'?'active':''}" data-d="easy">Easy 1-10</button>
+      <button class="diff-btn ${difficulty==='med'?'active':''}" data-d="med">Medium 1-20</button>
+      <button class="diff-btn ${difficulty==='hard'?'active':''}" data-d="hard">Hard 20-100</button>
+    </div>
+    <div class="rain-area" id="rainArea">
+      <div class="target-display">Click: <span class="target-num" id="targetNum">${target}</span></div>
+    </div>
+    <div style="text-align:center; color:#666; font-size:14px;">
+      💡 只點目標數字！點錯或漏掉會扣一顆愛心。
+    </div>
+  `;
+
+  stage.querySelectorAll('.diff-btn').forEach(b => {
+    b.onclick = () => { difficulty = b.dataset.d; renderRain(); };
+  });
+
+  const area = document.getElementById('rainArea');
+  speak(numToWord(target), 0.85);
+
+  function updateChips() {
+    stage.querySelector('.score-chip.round').textContent = '❤️ ' + (maxMisses - misses);
+    stage.querySelector('.score-chip:not(.round)').textContent = '⭐ ' + localScore;
+  }
+
+  function spawnNum() {
+    // 55% chance to spawn target
+    const isTarget = Math.random() < 0.55;
+    const n = isTarget ? target : (pool[Math.floor(Math.random() * pool.length)]);
+    const el = document.createElement('div');
+    el.className = 'falling';
+    el.textContent = n;
+    const areaW = area.clientWidth;
+    const left = Math.random() * (areaW - 100);
+    el.style.left = left + 'px';
+    el.style.top = '-60px';
+    let y = -60;
+    const speed = difficulty === 'easy' ? 1.2 : difficulty === 'med' ? 1.8 : 2.4;
+    el.dataset.speed = speed;
+    el.onclick = () => {
+      if (el.classList.contains('pop')) return;
+      el.classList.add('pop');
+      if (n === target) {
+        localScore++;
+        updateChips();
+      } else {
+        misses++;
+        updateChips();
+        checkGameOver();
+      }
+      setTimeout(() => el.remove(), 300);
+    };
+    area.appendChild(el);
+  }
+
+  function moveAll() {
+    document.querySelectorAll('.falling').forEach(el => {
+      if (el.classList.contains('pop')) return;
+      const y = parseFloat(el.style.top);
+      const speed = parseFloat(el.dataset.speed);
+      const newY = y + speed;
+      if (newY > area.clientHeight) {
+        const n = parseInt(el.textContent);
+        if (n === target) {
+          misses++;
+          updateChips();
+          checkGameOver();
+        }
+        el.remove();
+      } else {
+        el.style.top = newY + 'px';
+      }
+    });
+  }
+
+  function newTarget() {
+    target = pool[Math.floor(Math.random() * pool.length)];
+    document.getElementById('targetNum').textContent = target;
+    speak(numToWord(target), 0.85);
+  }
+
+  function checkGameOver() {
+    if (misses >= maxMisses) {
+      clearInterval(rainInterval);
+      clearInterval(rainSpawn);
+      area.innerHTML = `
+        <div style="position:absolute; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(255,255,255,0.95);">
+          <div style="font-size:72px;">🎉</div>
+          <div style="font-size:28px; font-weight:bold; color:#1a237e; margin:10px 0;">Game Over!</div>
+          <div style="font-size:20px; color:#e65100; margin-bottom:20px;">Score: ${localScore} ⭐</div>
+          <button class="primary-btn" onclick="renderRain()">Play Again 再玩一次</button>
+        </div>
+      `;
+      if (localScore >= 10) confetti();
+    }
+  }
+
+  // rotate target every ~8s
+  let elapsed = 0;
+  rainInterval = setInterval(() => {
+    moveAll();
+    elapsed += 30;
+    if (elapsed % 8000 === 0) newTarget();
+  }, 30);
+  rainSpawn = setInterval(spawnNum, difficulty === 'easy' ? 1400 : difficulty === 'med' ? 1000 : 800);
+}
+
+// ============ GAME 3: MEMORY CHAIN ============
+function renderMemory() {
+  let sequence = [];
+  let level = 1;
+  let showing = false;
+  const pool = getPool();
+
+  stage.innerHTML = `
+    <div class="stage-header">
+      <div class="stage-title">🧠 Memory Chain</div>
+      <div class="score-box">
+        <div class="score-chip round">Level ${level}</div>
+        <div class="score-chip">⭐ ${score}</div>
+      </div>
+    </div>
+    <div class="difficulty">
+      <button class="diff-btn ${difficulty==='easy'?'active':''}" data-d="easy">Easy 1-10</button>
+      <button class="diff-btn ${difficulty==='med'?'active':''}" data-d="med">Medium 1-20</button>
+      <button class="diff-btn ${difficulty==='hard'?'active':''}" data-d="hard">Hard 20-100</button>
+    </div>
+    <div class="memory-area">
+      <p class="memory-prompt" id="memPrompt">Watch the numbers and listen! 看數字，聽發音！</p>
+      <div class="memory-display" id="memDisplay">?</div>
+      <div id="memControls" style="margin-top:20px;">
+        <button class="primary-btn big" id="startBtn">▶ Start Level ${level}</button>
+      </div>
+      <div class="feedback" id="memFeedback"></div>
+    </div>
+  `;
+
+  stage.querySelectorAll('.diff-btn').forEach(b => {
+    b.onclick = () => { difficulty = b.dataset.d; score = 0; renderMemory(); };
+  });
+
+  function startLevel() {
+    if (showing) return;
+    showing = true;
+    document.getElementById('memFeedback').textContent = '';
+    document.getElementById('memControls').innerHTML = '';
+    document.getElementById('memPrompt').textContent = 'Watch and listen carefully!';
+    const p = getPool();
+    // generate a fresh sequence
+    sequence = [];
+    const len = level + 2; // level 1 = 3 numbers
+    for (let i = 0; i < len; i++) {
+      sequence.push(p[Math.floor(Math.random() * p.length)]);
+    }
+    const disp = document.getElementById('memDisplay');
+    disp.innerHTML = '';
+    let idx = 0;
+
+    function showNext() {
+      if (idx >= sequence.length) {
+        // done showing → ask user
+        setTimeout(askUser, 500);
+        return;
+      }
+      const n = sequence[idx];
+      const span = document.createElement('span');
+      span.className = 'memory-num';
+      span.textContent = n;
+      disp.appendChild(span);
+      speak(numToWord(n), 0.8, () => {
+        idx++;
+        setTimeout(showNext, 300);
+      });
+    }
+    showNext();
+  }
+
+  function askUser() {
+    showing = false;
+    const disp = document.getElementById('memDisplay');
+    disp.innerHTML = '<span style="font-size:48px; color:#999;">🎤 你來唸！</span>';
+    document.getElementById('memPrompt').textContent = 'Say the numbers in order, then press:';
+    document.getElementById('memControls').innerHTML = `
+      <button class="primary-btn green" id="revealBtn">Show Answer 看答案</button>
+    `;
+    document.getElementById('revealBtn').onclick = revealAnswer;
+  }
+
+  function revealAnswer() {
+    const disp = document.getElementById('memDisplay');
+    disp.innerHTML = '';
+    sequence.forEach(n => {
+      const span = document.createElement('span');
+      span.className = 'memory-num';
+      span.textContent = n;
+      disp.appendChild(span);
+    });
+    // speak the sequence again
+    let idx = 0;
+    function speakNext() {
+      if (idx >= sequence.length) return;
+      speak(numToWord(sequence[idx]), 0.75, () => {
+        idx++;
+        setTimeout(speakNext, 200);
+      });
+    }
+    speakNext();
+
+    document.getElementById('memPrompt').textContent = '你唸對了嗎？Did you get it right?';
+    document.getElementById('memControls').innerHTML = `
+      <button class="primary-btn green" id="yesBtn" style="margin-right:10px;">✅ Yes! Next Level</button>
+      <button class="primary-btn" id="noBtn">🔄 Try Again</button>
+    `;
+    document.getElementById('yesBtn').onclick = () => {
+      score++;
+      level++;
+      confetti();
+      renderMemory();
+    };
+    document.getElementById('noBtn').onclick = () => {
+      renderMemory();
+    };
+  }
+
+  document.getElementById('startBtn').onclick = startLevel;
+}
+
+// ============ MENU HANDLERS ============
+document.querySelectorAll('.game-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.game-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentGame = btn.dataset.game;
+    score = 0; round = 0;
+    // cleanup rain intervals if switching away
+    if (rainInterval) { clearInterval(rainInterval); rainInterval = null; }
+    if (rainSpawn) { clearInterval(rainSpawn); rainSpawn = null; }
+    if (currentGame === 'listen') renderListen();
+    else if (currentGame === 'rain') renderRain();
+    else if (currentGame === 'memory') renderMemory();
+  };
+});
+</script>
+</body>
+</html>
